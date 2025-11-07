@@ -2,7 +2,8 @@
 # This Dockerfile creates a complete build environment for the ET Platform
 # including the RISC-V GNU toolchain and all necessary dependencies.
 
-FROM ubuntu:24.04
+ARG UBUNTU_VERSION=24.04
+FROM ubuntu:${UBUNTU_VERSION}
 
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive

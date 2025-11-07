@@ -7,11 +7,13 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        # Ubuntu base image version passed through to the Dockerfile (defaults to Ubuntu 24.04)
+        UBUNTU_VERSION: ${UBUNTU_VERSION:-24.04}
         # Number of parallel build jobs (adjust based on your system)
         BUILD_JOBS: 8
     image: et-platform:latest
     container_name: et-platform-builder
-    
+
     # Mount the source code as a volume for development
     volumes:
       # Mount source code (read-only in production, read-write for development)
@@ -20,16 +22,16 @@ services:
       - et-build-cache:/workspace/build
       # Persist installed binaries
       - et-install:/opt/et
-    
+
     # Set environment variables
     environment:
       - ET_INSTALL_DIR=/opt/et
       - CMAKE_BUILD_TYPE=Release
-    
+
     # Keep container running for interactive use
     stdin_open: true
     tty: true
-    
+
     # Resource limits (adjust based on your needs)
     deploy:
       resources:
@@ -39,11 +41,11 @@ services:
         reservations:
           cpus: '4'
           memory: 8G
-    
+
     # Network configuration
     networks:
       - et-network
-    
+
     # Healthcheck to verify the environment is ready
     healthcheck:
       test: ["CMD", "test", "-f", "/opt/et/bin/riscv64-unknown-elf-gcc"]
@@ -58,13 +60,15 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        # Ubuntu base image version passed through to the Dockerfile (defaults to Ubuntu 24.04)
+        UBUNTU_VERSION: ${UBUNTU_VERSION:-24.04}
         BUILD_JOBS: 8
       # Cache build layers for faster rebuilds
       cache_from:
         - et-platform:latest
     image: et-platform-dev:latest
     container_name: et-platform-dev
-    
+
     volumes:
       # Mount source code for live development
       - ./:/workspace:rw
@@ -72,21 +76,21 @@ services:
       - et-dev-build-cache:/workspace/build
       # Share installed binaries with main container
       - et-install:/opt/et
-    
+
     environment:
       - ET_INSTALL_DIR=/opt/et
       - CMAKE_BUILD_TYPE=Debug
       - ENABLE_WARNINGS_AS_ERRORS=ON
-    
+
     stdin_open: true
     tty: true
-    
+
     networks:
       - et-network
-    
+
     # Override command to provide development shell
     command: /bin/bash
-    
+
     profiles:
       - dev
 
